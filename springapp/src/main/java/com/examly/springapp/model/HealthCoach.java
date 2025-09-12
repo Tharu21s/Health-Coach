@@ -15,7 +15,7 @@ public class HealthCoach {
     private String name;
     private String specialization;
     private String certification;
-    private int experience; // years of experience
+    private int experience; 
     private String phoneNumber;
 
     public HealthCoach() {
