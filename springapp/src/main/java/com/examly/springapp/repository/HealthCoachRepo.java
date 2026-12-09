@@ -1,9 +1,13 @@
 package com.examly.springapp.repository;
 
+import com.examly.springapp.model.HealthCoachApplication;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
 
-import com.examly.springapp.model.HealthCoach;
+import java.util.List;
 
-public interface HealthCoachRepo extends JpaRepository<HealthCoach, Long> {
-
+@Repository
+public interface HealthCoachRepo extends JpaRepository<HealthCoachApplication, Long> {
+    List<HealthCoachApplication> findByUsername(String username);
+    List<HealthCoachApplication> findBySpecialization(String specialization);
 }

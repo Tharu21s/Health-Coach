@@ -1,14 +1,27 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import "./NavBar.css";
 
-function Navbar() {
+function Navbar({ isLoggedIn, setIsLoggedIn, role }) {
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    localStorage.clear();
+    setIsLoggedIn(false);
+    navigate("/login");
+  };
+
   return (
-    <nav style={{ padding: "10px 20px", borderBottom: "1px solid #ddd" }}>
-      <h2>Health Coach Application</h2>
-      <ul style={{ listStyle: "none", padding: 0, display: "flex", gap: 12 }}>
-        <li><Link to="/">Home</Link></li>
-        <li><Link to="/getAllCoaches">Health Coach Details</Link></li>
-      </ul>
+    <nav className="navbar">
+      <Link to="/">Home</Link>
+
+      {isLoggedIn && role !== "ROLE_ADMIN" && <Link to="/apply">Apply</Link>}
+      {isLoggedIn && role !== "ROLE_ADMIN" && <Link to="/myApplication">My Application</Link>}
+      {isLoggedIn && role === "ROLE_ADMIN" && <Link to="/getAllCoaches">All Coaches</Link>}
+
+      {!isLoggedIn && <Link to="/login">Login</Link>}
+      {!isLoggedIn && <Link to="/register">Register</Link>}
+      {isLoggedIn && <button onClick={handleLogout}>Logout</button>}
     </nav>
   );
 }

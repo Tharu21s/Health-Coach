@@ -1,4 +1,6 @@
 import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import "./ApplyForm.css";
 
 function ApplyForm() {
   const [formData, setFormData] = useState({
@@ -6,123 +8,82 @@ function ApplyForm() {
     specialization: "",
     certification: "",
     experience: "",
-    phoneNumber: "",
+    phoneNumber: ""
   });
-
-  const [errors, setErrors] = useState({});
   const [message, setMessage] = useState("");
+  const navigate = useNavigate();
+  const API_URL = "http://localhost:8080";
 
-  const validate = () => {
-    const errs = {};
-    if (!formData.name?.trim()) errs.name = "Name is required";
-    if (!formData.specialization?.trim()) errs.specialization = "Specialization is required";
-    if (!formData.certification?.trim()) errs.certification = "Certification is required";
-    if (!formData.experience?.toString().trim()) errs.experience = "Experience is required";
-    if (!formData.phoneNumber?.trim()) errs.phoneNumber = "Phone Number is required";
-    return errs;
-  };
+  const token = localStorage.getItem("accessToken");
+  const username = localStorage.getItem("username"); // Track applicant
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData((p) => ({ ...p, [name]: value }));
+    setFormData(prev => ({ ...prev, [name]: value }));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setMessage("");
-    const v = validate();
-    if (Object.keys(v).length) {
-      setErrors(v);
+
+    if (!token) {
+      setMessage("Please login first.");
       return;
     }
-    setErrors({});
 
-    // Choose URL: use REACT_APP_API_URL if provided, otherwise relative path.
-    const base = process.env.REACT_APP_API_URL || "";
-    const url = `${base}/apply`;
+    // Include username in request
+    const payload = { ...formData, username };
 
     try {
-      const payload = {
-        name: formData.name,
-        specialization: formData.specialization,
-        certification: formData.certification,
-        // backend expects numeric experience
-        experience: Number(formData.experience),
-        phoneNumber: formData.phoneNumber,
-      };
-
-      const res = await fetch(url, {
+      const res = await fetch(`${API_URL}/apply`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${token}`
+        },
+        body: JSON.stringify(payload)
       });
 
       if (res.ok) {
         setMessage("Application submitted successfully!");
-        // reset fields if you want
-        setFormData({ name: "", specialization: "", certification: "", experience: "", phoneNumber: "" });
+        navigate("/myApplication"); // Redirect to track page
       } else {
-        // try to parse backend message if exists
-        let text = "Failed to submit application.";
-        try {
-          const json = await res.json();
-          if (json && typeof json === "string") text = json;
-          else if (json && json.message) text = json.message;
-        } catch (_) {
-          // not json
-          try {
-            const t = await res.text();
-            if (t) text = t;
-          } catch (_) {}
-        }
+        const text = await res.text();
         setMessage(text || "Failed to submit application.");
       }
     } catch (err) {
       console.error(err);
-      setMessage("Failed to submit application.");
+      setMessage("Something went wrong. Please try again.");
     }
   };
 
   return (
-    <div>
-      <h2>Apply to Become a Health Coach</h2>
+    <div className="form-container">
+      <h2>Health Coach Application</h2>
       <form onSubmit={handleSubmit}>
         <div>
           <label>Name:</label>
-          <input name="name" value={formData.name} onChange={handleChange} aria-label="Name:" />
-          {errors.name && <p>{errors.name}</p>}
+          <input name="name" value={formData.name} onChange={handleChange} required />
         </div>
-
         <div>
           <label>Specialization:</label>
-          <input name="specialization" value={formData.specialization} onChange={handleChange} aria-label="Specialization:" />
-          {errors.specialization && <p>{errors.specialization}</p>}
+          <input name="specialization" value={formData.specialization} onChange={handleChange} required />
         </div>
-
         <div>
           <label>Certification:</label>
-          <input name="certification" value={formData.certification} onChange={handleChange} aria-label="Certification:" />
-          {errors.certification && <p>{errors.certification}</p>}
+          <input name="certification" value={formData.certification} onChange={handleChange} required />
         </div>
-
         <div>
-          <label>Experience (in years):</label>
-          <input name="experience" value={formData.experience} onChange={handleChange} aria-label="Experience (in years):" />
-          {errors.experience && <p>{errors.experience}</p>}
+          <label>Experience (years):</label>
+          <input type="number" name="experience" value={formData.experience} onChange={handleChange} required />
         </div>
-
         <div>
           <label>Phone Number:</label>
-          <input name="phoneNumber" value={formData.phoneNumber} onChange={handleChange} aria-label="Phone Number:" />
-          {errors.phoneNumber && <p>{errors.phoneNumber}</p>}
+          <input name="phoneNumber" value={formData.phoneNumber} onChange={handleChange} required />
         </div>
-
-        <div>
-          <button type="submit">Submit Application</button>
-        </div>
+        <button type="submit">Submit</button>
       </form>
-
-      {message && <p>{message}</p>}
+      {message && <p className={message.toLowerCase().includes("success") ? "success" : "error"}>{message}</p>}
     </div>
   );
 }

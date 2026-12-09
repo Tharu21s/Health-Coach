@@ -1,0 +1,53 @@
+.coaches-container {
+  max-width: 900px;
+  margin: 40px auto;
+  padding: 20px 25px;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.coaches-title {
+  text-align: center;
+  margin-bottom: 25px;
+  color: #333;
+  font-weight: 600;
+}
+
+.error-message {
+  color: #e74c3c;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+/* Grid layout for coaches with separate background */
+.coaches-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+  background-color: #f0f4f8; /* Light blue-ish background for grid */
+  padding: 20px;
+  border-radius: 12px;
+}
+
+/* Individual coach card */
+.coach-card {
+  background-color: #ffffff; /* White cards to stand out from grid */
+  border-radius: 12px;
+  padding: 18px 15px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.coach-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+}
+
+.coach-card p {
+  margin: 6px 0;
+  font-size: 15px;
+  color: #444;
+}
+
+.coach-card strong {
+  color: #222;
+}

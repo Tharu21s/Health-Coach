@@ -1,0 +1,89 @@
+.auth-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  background: linear-gradient(120deg, #89f7fe, #66a6ff);
+  animation: gradientMove 6s infinite alternate;
+}
+
+.auth-box {
+  background: white;
+  padding: 40px;
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  width: 350px;
+  text-align: center;
+  animation: fadeIn 0.8s ease-in-out;
+}
+
+.auth-box h2 {
+  margin-bottom: 20px;
+  font-size: 24px;
+}
+
+.auth-box input {
+  width: 100%;
+  padding: 12px;
+  margin: 10px 0;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+}
+
+.auth-box button {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  background: #007bff;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.auth-box button:hover {
+  background: #0056b3;
+}
+
+/* Reviewer theme */
+.reviewer .auth-box {
+  border: 2px solid #ff6b6b;
+}
+.reviewer button {
+  background: #ff6b6b;
+}
+.reviewer button:hover {
+  background: #c0392b;
+}
+
+/* Applicant theme */
+.applicant .auth-box {
+  border: 2px solid #28a745;
+}
+.applicant button {
+  background: #28a745;
+}
+.applicant button:hover {
+  background: #1e7e34;
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes gradientMove {
+  from {
+    background: linear-gradient(120deg, #89f7fe, #66a6ff);
+  }
+  to {
+    background: linear-gradient(120deg, #fbc2eb, #a6c1ee);
+  }
+}

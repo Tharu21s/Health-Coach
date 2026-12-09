@@ -1,0 +1,22 @@
+# React
+reactapp/node_modules/
+reactapp/build/
+reactapp/.env
+reactapp/.env.*
+
+# Spring Boot
+springapp/target/
+springapp/.mvn/wrapper/maven-wrapper.jar
+
+# Environment files
+.env
+.env.*
+
+# IDE
+.vscode/
+.idea/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db

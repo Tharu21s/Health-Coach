@@ -1,42 +1,66 @@
 import React, { useEffect, useState } from "react";
+import "./DisplayHealthCoach.css";
 
 function DisplayHealthCoach() {
   const [coaches, setCoaches] = useState([]);
   const [error, setError] = useState("");
+  const token = localStorage.getItem("accessToken");
+  const role = localStorage.getItem("role"); // get role
 
   useEffect(() => {
-    // Use full URL in browser environment; tests mock global.fetch so either is ok.
-    const url = process.env.REACT_APP_API_URL ? `${process.env.REACT_APP_API_URL}/getAllCoaches` : "/getAllCoaches";
+    if (!token) {
+      setError("Please login to view coaches.");
+      return;
+    }
+
+    if (role !== "ROLE_ADMIN") {
+      setError("Access denied. Only admins can view this page.");
+      return;
+    }
+
+    const url = "http://localhost:8080/getAllCoaches";
 
     fetch(url, {
       method: "GET",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`,
+      },
     })
-      .then((res) => {
-        if (!res.ok) throw new Error("Failed to fetch coaches");
+      .then(async (res) => {
+        if (!res.ok) {
+          const text = await res.text();
+          throw new Error(text || "Failed to fetch coaches");
+        }
         return res.json();
       })
       .then((data) => setCoaches(Array.isArray(data) ? data : []))
-      .catch((err) => {
-        console.error(err);
+      .catch(() => {
+        setError("Something went wrong. Please try again later.");
         setCoaches([]);
-        setError("Unable to fetch data");
       });
-  }, []);
+  }, [token, role]);
+
+  if (error) return <p className="error-message">{error}</p>;
 
   return (
-    <div>
-      <h2>Submitted Health Coach Applications</h2>
-      {error && <p>{error}</p>}
-      {coaches.map((coach, idx) => (
-        <div key={idx} style={{ border: "1px solid #eee", padding: 8, marginBottom: 8 }}>
-          <p>{coach.name}</p>
-          <p>{coach.specialization}</p>
-          <p>{coach.certification}</p>
-          <p>{coach.experience}</p>
-          <p>{coach.phoneNumber}</p>
+    <div className="coaches-container">
+      <h2 className="coaches-title">Submitted Health Coach Applications</h2>
+      {coaches.length > 0 ? (
+        <div className="coaches-grid">
+          {coaches.map((coach, idx) => (
+            <div key={idx} className="coach-card">
+              <p><strong>Name:</strong> {coach.name}</p>
+              <p><strong>Specialization:</strong> {coach.specialization}</p>
+              <p><strong>Certification:</strong> {coach.certification}</p>
+              <p><strong>Experience:</strong> {coach.experience} years</p>
+              <p><strong>Phone:</strong> {coach.phoneNumber}</p>
+            </div>
+          ))}
         </div>
-      ))}
+      ) : (
+        <p>No coach applications found.</p>
+      )}
     </div>
   );
 }

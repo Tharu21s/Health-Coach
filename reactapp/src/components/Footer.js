@@ -1,8 +1,9 @@
 import React from "react";
+import "./Footer.css"; // create a CSS file for the footer
 
 function Footer() {
   return (
-    <footer style={{ padding: 20, borderTop: "1px solid #eee", marginTop: 20 }}>
+    <footer className="footer">
       <p>© 2023 Health Coach Application. All rights reserved.</p>
     </footer>
   );
